@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Dispatch payload",
+  "description": "The one contract every sub-agent in the conductor pattern returns. The conductor validates against this at every seam before advancing.",
+  "type": "object",
+  "required": ["agent", "status", "payload", "confidence", "tool_log", "anomalies"],
+  "additionalProperties": false,
+  "properties": {
+    "agent": {
+      "type": "string",
+      "enum": ["signal-scout", "enricher", "copywriter"],
+      "description": "Which specialist produced this payload."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["OK", "NEEDS_REVIEW", "OUT_OF_LANE"],
+      "description": "OK advances the pipeline. Anything else halts it and surfaces anomalies. There is no retry status by design."
+    },
+    "payload": {
+      "type": "object",
+      "description": "The agent's structured output. Shape depends on the agent (accounts, contacts, or drafts)."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "The agent's self-assessed confidence in this payload."
+    },
+    "tool_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tool", "call", "result"],
+        "properties": {
+          "tool": { "type": "string" },
+          "call": { "type": "string" },
+          "result": { "type": "string" }
+        }
+      },
+      "description": "Every external tool call this agent made, for auditability."
+    },
+    "anomalies": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Anything that should stop the human and make them look. Empty when status is OK."
+    }
+  }
+}
